@@ -1,5 +1,6 @@
 import {
   Bell,
+  Compass,
   BookOpen,
   Presentation,
   ClipboardCheck,
@@ -24,6 +25,7 @@ export const STUDENT_NAV: NavItem[] = [
   { label: "My Applications", href: "/dashboard/applications", icon: ClipboardCheck },
   { label: "Document Vault", href: "/dashboard/documents", icon: FolderLock },
   { label: "Courses & Certs", href: "/dashboard/courses", icon: BookOpen },
+  { label: "Discover Korea", href: "/discover-korea", icon: Compass },
   { label: "Webinars", href: "/dashboard/webinars", icon: Video },
   { label: "Notifications", href: "/dashboard/notifications", icon: Bell },
   { label: "Settings", href: "/dashboard/settings", icon: Settings },

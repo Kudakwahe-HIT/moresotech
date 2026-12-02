@@ -12,6 +12,7 @@ import { Photo } from "@/components/landing/photo";
 import { LandingHeader } from "@/components/landing/landing-nav";
 import { Testimonials } from "@/components/landing/testimonials";
 import { VerifyForm } from "@/components/landing/verify-form";
+import { DiscoverEntry } from "@/components/discover/entry";
 import { AnnouncementBar } from "@/components/shell/announcement-bar";
 import { getProfile, homeFor } from "@/lib/auth";
 import { getLandingData } from "@/lib/landing";
@@ -176,6 +177,8 @@ export default async function Home() {
               </RouteProgress>
             </div>
           </section>
+
+          <DiscoverEntry />
 
           {/* ── Scholarships ─────────────────────────────────────── */}
           <section id="scholarships" className="scroll-mt-32 md:scroll-mt-24 bg-[#0f1b2d] py-24 text-white sm:py-28">

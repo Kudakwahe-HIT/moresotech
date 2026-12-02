@@ -6,6 +6,7 @@ import { useState, type FormEvent } from "react";
 import { useSignUp, useUser } from "@clerk/nextjs";
 import { KeyRound, Lock, Mail, User } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { afterAuthDestination } from "@/lib/discover/navigation";
 import {
   AFTER_AUTH_URL,
   describeClerkError,
@@ -344,7 +345,7 @@ export function SignUpForm() {
             </>
           }
           actionLabel="Start learning"
-          onAction={() => router.push("/")}
+          onAction={() => { void afterAuthDestination().then((destination) => router.push(destination)); }}
         />
       )}
     </>
