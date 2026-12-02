@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { head } from "@vercel/blob";
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq, inArray, isNull } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { applicationDocuments, applications, scholarships, type Requirement } from "@/db/schema";
 import { assertRole } from "@/lib/auth";
@@ -11,6 +11,7 @@ import { runAction, UserFacingError, type ActionResult } from "@/lib/action-resu
 import { ALLOWED_UPLOAD_TYPES, MAX_UPLOAD_BYTES, canStudentEdit, computeProgress } from "@/lib/application-rules";
 import { isUuid, logEvent } from "@/lib/applications";
 import { deadlineInfo } from "@/lib/scholarship-labels";
+import { applicationConversion } from "@/lib/discover/server";
 
 function refresh(applicationId?: string) {
   revalidatePath("/dashboard", "layout");
@@ -55,11 +56,17 @@ export async function startApplication(scholarshipId: string): Promise<ActionRes
       ...s.requiredCertificates.map((label) => ({ label, kind: "certificate" as const })),
     ];
 
-    const [app] = await db
+    const [created] = await db
       .insert(applications)
       .values({ profileId: profile.id, scholarshipId, requirements })
+      .onConflictDoNothing({ target: [applications.profileId, applications.scholarshipId] })
       .returning({ id: applications.id });
-    await logEvent(app.id, profile.id, "started", `Started the application for ${s.title}`);
+    const app = created ?? (await db.select({ id: applications.id }).from(applications).where(and(eq(applications.profileId, profile.id), eq(applications.scholarshipId, scholarshipId))).limit(1))[0];
+    if (!app) throw new UserFacingError("The application could not be started. Please try again.");
+    if (created) {
+      await logEvent(app.id, profile.id, "started", `Started the application for ${s.title}`);
+      await applicationConversion(profile, "application_started", app.id);
+    }
     refresh();
     redirect(`/dashboard/applications/${app.id}`);
   });
@@ -125,11 +132,14 @@ export async function submitApplication(applicationId: string): Promise<ActionRe
     }
 
     const now = new Date();
-    await db
+    const [submitted] = await db
       .update(applications)
       .set({ status: "submitted", submittedAt: now, updatedAt: now })
-      .where(eq(applications.id, app.id));
+      .where(and(eq(applications.id, app.id), eq(applications.profileId, profile.id), inArray(applications.status, ["draft", "changes_requested"])))
+      .returning({ id: applications.id });
+    if (!submitted) throw new UserFacingError("This application has already been submitted.");
     await logEvent(app.id, profile.id, "submitted", "Submitted the application for assessment");
+    await applicationConversion(profile, "application_submitted", app.id);
     refresh(app.id);
   });
 }

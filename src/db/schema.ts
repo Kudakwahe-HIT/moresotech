@@ -5,6 +5,7 @@ import {
   integer,
   jsonb,
   pgEnum,
+  pgSchema,
   pgTable,
   primaryKey,
   text,
@@ -420,3 +421,38 @@ export const siteSettings = pgTable("site_settings", {
 
 export type UserSettings = typeof userSettings.$inferSelect;
 export type SiteSettings = typeof siteSettings.$inferSelect;
+
+/** Local QA can use an isolated schema without writing to production feature tables. */
+const discoverSchema = process.env.NODE_ENV !== "production" ? process.env.MORESOO_DISCOVER_SCHEMA : undefined;
+if (discoverSchema && !/^codex_discover_(?:preview|test)_[a-f0-9]{12}$/.test(discoverSchema)) throw new Error("Invalid Discover Korea test schema");
+// Test qualification changes SQL names, not the shape of any row.
+const discoverTable = discoverSchema ? pgSchema(discoverSchema).table as unknown as typeof pgTable : pgTable;
+
+/** Additive Discover Korea data; no applicant or payment data is stored here. */
+export const discoverAttempts = discoverTable("discover_attempts", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  ownerKey: text("owner_key").notNull(),
+  profileId: text("profile_id").references(() => profiles.id, { onDelete: "cascade" }),
+  activityId: text("activity_id").notNull(),
+  version: integer("version").notNull().default(1),
+  answers: jsonb("answers").$type<string[]>().notNull().default([]),
+  score: integer("score").notNull().default(0),
+  startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
+  completedAt: timestamp("completed_at", { withTimezone: true }),
+}, (t) => [index("discover_attempts_owner_idx").on(t.ownerKey, t.startedAt), index("discover_attempts_profile_idx").on(t.profileId)]);
+
+export const discoverRateLimits = discoverTable("discover_rate_limits", {
+  key: text("key").primaryKey(),
+  windowStartedAt: timestamp("window_started_at", { withTimezone: true }).notNull().defaultNow(),
+  requests: integer("requests").notNull().default(1),
+});
+
+export const discoverEvents = discoverTable("discover_events", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  name: text("name").notNull(),
+  visitorKey: text("visitor_key").notNull(),
+  profileId: text("profile_id").references(() => profiles.id, { onDelete: "cascade" }),
+  activityId: text("activity_id"),
+  dedupeKey: text("dedupe_key").unique(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [index("discover_events_funnel_idx").on(t.name, t.createdAt), index("discover_events_visitor_idx").on(t.visitorKey)]);

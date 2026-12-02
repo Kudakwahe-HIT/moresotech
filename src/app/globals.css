@@ -297,6 +297,36 @@
 }
 .landing-menu[open] { animation: menu-slide-in 300ms cubic-bezier(0.22, 1, 0.36, 1) both; }
 .landing-menu[open] .landing-menu-link { animation: fade-rise 400ms ease both; }
+
+/* Discover Korea shares the site's palette, typography and pill controls. */
+@layer components {
+  .discover-primary {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-brand-orange px-5 py-3 text-center text-base font-bold text-[#0f1b2d] transition-colors hover:bg-[#ff9d45] disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .discover-secondary {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-slate-300 bg-white px-5 py-3 text-center text-sm font-semibold text-[#0f1b2d] transition-colors hover:border-brand-blue hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .discover-close {
+    @apply inline-flex size-11 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-slate-100;
+  }
+}
+.discover-experience :where(a, button, input, textarea):focus-visible {
+  outline: 3px solid #0b5c9c;
+  outline-offset: 4px;
+}
+.discover-experience :where(h3):focus { outline: none; }
+.discover-experience :where(h3):focus-visible {
+  outline: 2px solid #0b5c9c;
+  outline-offset: 6px;
+  border-radius: 4px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .discover-experience *, .discover-experience *::before, .discover-experience *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .landing-menu[open], .landing-menu[open] .landing-menu-link { animation: none; }
 }

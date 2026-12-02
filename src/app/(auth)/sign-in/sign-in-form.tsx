@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { useSignIn, useUser } from "@clerk/nextjs";
 import { KeyRound, Lock, Mail } from "lucide-react";
+import { afterAuthDestination } from "@/lib/discover/navigation";
 import {
   AFTER_AUTH_URL,
   describeClerkError,
@@ -234,7 +235,7 @@ export function SignInForm({ welcome }: { welcome: boolean }) {
             </>
           }
           actionLabel="Continue"
-          onAction={() => router.push("/")}
+          onAction={() => { void afterAuthDestination().then((destination) => router.push(destination)); }}
         />
       )}
     </>

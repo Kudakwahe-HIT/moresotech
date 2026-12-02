@@ -26,5 +26,8 @@ export default defineConfig({
     "webinars",
     "webinar_registrations",
     "payments",
+    "discover_attempts",
+    "discover_rate_limits",
+    "discover_events",
   ],
 });

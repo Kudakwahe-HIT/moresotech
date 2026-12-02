@@ -6,6 +6,8 @@ import {
   applications,
   certificates,
   courses,
+  discoverAttempts,
+  discoverEvents,
   enrollments,
   lessonProgress,
   lessons,
@@ -26,6 +28,10 @@ export async function GET() {
   const profile = await getProfile();
   if (!profile) return new Response("Not signed in", { status: 401 });
   const me = profile.id;
+  const [discoverProgress, discoverHistory] = await Promise.all([
+    db.select({ activity: discoverAttempts.activityId, version: discoverAttempts.version, answers: discoverAttempts.answers, score: discoverAttempts.score, startedAt: discoverAttempts.startedAt, completedAt: discoverAttempts.completedAt }).from(discoverAttempts).where(eq(discoverAttempts.profileId, me)),
+    db.select({ event: discoverEvents.name, activity: discoverEvents.activityId, createdAt: discoverEvents.createdAt }).from(discoverEvents).where(eq(discoverEvents.profileId, me)),
+  ]);
 
   const [settings, saved, apps, documents, events, learning, completedLessons, certs, sessions, paymentRows] = await Promise.all([
     db.select().from(userSettings).where(eq(userSettings.profileId, me)),
@@ -117,6 +123,7 @@ export async function GET() {
     certificates: certs,
     sessions,
     payments: paymentRows,
+    discoverKorea: { attempts: discoverProgress, events: discoverHistory },
   };
 
   const date = new Date().toISOString().slice(0, 10);

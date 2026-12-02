@@ -43,6 +43,13 @@
       "when": 1790527733370,
       "tag": "0005_ancient_redwing",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796216085622,
+      "tag": "0006_discover_korea",
+      "breakpoints": true
     }
   ]
 }
